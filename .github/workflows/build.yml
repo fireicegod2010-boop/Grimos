@@ -1,0 +1,21 @@
+name: Build GrimOS ISO
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q GrimOS_v0.7_Pro_Source.zip
+      - run: |
+          docker run --privileged --rm -v "$PWD/GrimOS_v0.7_Pro:/src" debian:trixie bash -c '
+            cp -a /src /build && cd /build && bash build-iso.sh; rc=$?
+            cp GrimOS_v0.7_Pro* boot-report.txt /src/; exit $rc'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: GrimOS_v0.7_Pro
+          path: |
+            GrimOS_v0.7_Pro/GrimOS_v0.7_Pro*
+            GrimOS_v0.7_Pro/boot-report.txt
+          compression-level: 0
